@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://android.com" android:shape="oval">
+    <solid android:color="#FF1744" />
+</shape>
