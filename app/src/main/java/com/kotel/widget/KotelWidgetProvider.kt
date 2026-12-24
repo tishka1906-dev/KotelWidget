@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import java.util.Locale
 
 class KotelWidgetProvider : AppWidgetProvider() {
@@ -15,7 +16,28 @@ class KotelWidgetProvider : AppWidgetProvider() {
         updateAllWidgets(context)
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, KotelWidgetProvider::class.java))
+            if (ids.isNotEmpty()) {
+                val views = RemoteViews(context.packageName, R.layout.widget_kotel)
+                views.setTextViewText(R.id.tv_last_update, "запрос...")
+                for (id in ids) {
+                    manager.partiallyUpdateAppWidget(id, views)
+                }
+            }
+            val serviceIntent = Intent(context, MqttService::class.java).apply {
+                action = ACTION_REFRESH
+            }
+            ContextCompat.startForegroundService(context, serviceIntent)
+        }
+    }
+
     companion object {
+        const val ACTION_REFRESH = "com.kotel.widget.ACTION_REFRESH"
+
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, KotelWidgetProvider::class.java))
@@ -48,7 +70,6 @@ class KotelWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tv_fan_pct, "$fanSpeed%")
             views.setProgressBar(R.id.pb_fan, 100, fanSpeed.coerceIn(0, 100), false)
 
-            // Логика индикатора свежести (< 1 мин зелёный, 1-3 мин жёлтый, > 3 мин красный)
             if (lastUpdate == 0L) {
                 views.setImageViewResource(R.id.iv_status_dot, R.drawable.dot_red)
                 views.setTextViewText(R.id.tv_last_update, "нет связи")
@@ -68,10 +89,12 @@ class KotelWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tv_last_update, timeText)
             }
 
-            // Клик по виджету открывает настройки подключения
-            val intent = Intent(context, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
-                context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            // Клик по виджету посылает запрос на сервер для обновления данных
+            val refreshIntent = Intent(context, KotelWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, 0, refreshIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
