@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://android.com"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_root"
+    android:clipToOutline="true"
     android:orientation="vertical"
     android:padding="10dp">
 
@@ -85,7 +86,7 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Карточка Наддув (зелёная, переехала наверх) -->
+        <!-- Карточка Наддув (зелёная, наверху справа) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
