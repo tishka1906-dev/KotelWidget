@@ -35,12 +35,15 @@ class MqttService : Service() {
         connectMqtt()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (mqttClient == null || !mqttClient!!.isConnected) {
+        override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == KotelWidgetProvider.ACTION_REFRESH) {
+            connectMqtt()
+        } else if (mqttClient == null || !mqttClient!!.isConnected) {
             connectMqtt()
         }
         return START_STICKY
     }
+
 
     private fun startForegroundNotification() {
         val channelId = "kotel_monitor_channel"
